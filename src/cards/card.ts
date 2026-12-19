@@ -107,9 +107,11 @@ export class CardManager {
     const filePath = entry.file?.path ?? "";
     const cardEl = existingCardEl ?? cardsEl.createDiv({ cls: "kanbase-card" });
     const renderVersion = this.getRenderVersion(entry);
+    const titleFontSize =
+      this.view.plugin.getCardTitleFontSize() + (Platform.isMobile ? 2 : 0);
     cardEl.style.setProperty(
       "--kanbase-card-title-font-size",
-      `${this.view.plugin.getCardTitleFontSize()}px`,
+      `${titleFontSize}px`,
     );
 
     if (existingCardEl) {
