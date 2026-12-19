@@ -659,7 +659,7 @@
 
 .kanbase-card-title {
   font-size: var(--kanbase-card-title-font-size, var(--font-ui-small));
-  font-weight: var(--font-medium);
+  font-weight: normal;
   line-height: 1.35;
   margin-bottom: 4px;
   padding-right: 24px; /* leave room for the edit button */

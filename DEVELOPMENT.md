@@ -12,6 +12,20 @@ Run the same deterministic checks as CI with `npm run ci`. This checks types,
 ESLint and Obsidian API policy rules, formatting, unit tests, metadata, and the
 production release bundle.
 
+## Local vault sync
+
+With Devbox and your existing pnpm on your PATH, run `make install` after
+cloning or after dependencies change. Devbox provides Node 24 and uses your
+existing pnpm to install dependencies from the imported npm lockfile. Run
+`make build` to build the plugin through Devbox.
+
+Copy `.env.example` to `.env` and set `VAULT` to the absolute path to your
+Obsidian vault. Run `make sync` to rebuild the plugin and copy `main.js`,
+`manifest.json`, and `styles.css` into the vault's `.obsidian/plugins/kanbase/`
+directory. Devbox loads the ignored `.env` for the copy step. To override it
+for one run, use `make sync VAULT="/path/to/vault"`. Reload Kanbase in Obsidian
+to apply the update.
+
 ## Real Obsidian smoke tests
 
 `npm run test:e2e` builds and launches a disposable copy of the vault in
