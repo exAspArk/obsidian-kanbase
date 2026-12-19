@@ -40,6 +40,18 @@ describe("Kanbase in Obsidian", function () {
     await expect(browser.$$(".kanbase-column")).toBeElementsArrayOfSize(3);
     await expect(browser.$$(".kanbase-card")).toBeElementsArrayOfSize(5);
 
+    const card = browser.$(
+      '.kanbase-card[data-file-path="Generated/Tasks/Plan project.md"]',
+    );
+    await card.moveTo();
+    await card.$(".kanbase-card-edit-btn").click();
+    await browser.$(".menu-item-title=Rename").click();
+    const renameInput = card.$(".kanbase-card-rename-input");
+    await expect(renameInput).toBeFocused();
+    await browser.keys("Tab");
+    await expect(renameInput).not.toExist();
+    await expect(card.$(".kanbase-card-title")).toHaveText("Plan project");
+
     const generatedBase = await browser.executeObsidian(async ({ app }) => {
       const file = app.vault.getAbstractFileByPath("Generated/Generated.base");
       return file ? app.vault.read(file) : null;

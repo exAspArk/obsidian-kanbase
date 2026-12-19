@@ -612,44 +612,41 @@ export class CardManager {
     input.type = "text";
     input.value = file.basename;
     input.className = "kanbase-card-rename-input";
+    titleSpan.replaceWith(input);
 
-    titleSpan.remove();
-    input.focus();
-    input.select();
-
-    let committed = false;
-    const commit = async () => {
-      if (committed) return;
-      committed = true;
+    let finished = false;
+    const finishRename = async (save: boolean) => {
+      if (finished) return;
+      finished = true;
       const newName = input.value.trim();
-      if (newName && newName !== file.basename) {
-        const newPath = file.path.replace(
-          /[^/]+\.md$/,
-          `${sanitizeFilename(newName)}.md`,
-        );
-        try {
-          await this.view.app.fileManager.renameFile(file, newPath);
-        } catch (err) {
-          new Notice(`Rename failed: ${String(err)}`);
-        }
+      input.replaceWith(titleSpan);
+
+      if (!save || !newName || newName === file.basename) return;
+
+      const newPath = file.path.replace(
+        /[^/]+\.md$/,
+        `${sanitizeFilename(newName)}.md`,
+      );
+      try {
+        await this.view.app.fileManager.renameFile(file, newPath);
+      } catch (err) {
+        new Notice(`Rename failed: ${String(err)}`);
       }
-      // Re-render will pick up the new name via onDataUpdated
       this.view.updates.scheduleRender();
     };
 
+    input.addEventListener("click", (e) => e.stopPropagation());
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" || e.key === "Escape") {
         e.preventDefault();
-        void commit();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        committed = true;
-        this.view.updates.scheduleRender();
+        void finishRename(e.key === "Enter");
       }
     });
     input.addEventListener("blur", () => {
-      void commit();
+      void finishRename(true);
     });
+    input.focus();
+    input.select();
   }
 
   private getCardCoverSrc(file: TFile, coverPropName: string): string | null {

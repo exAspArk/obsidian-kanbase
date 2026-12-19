@@ -10,6 +10,7 @@ This changelog records changes in the fork since [upstream commit `a1623f2`](htt
 - Display card titles 2 px larger than the configured size on mobile.
 - Hide the Properties panel in card previews and notes opened from Kanbase. Task metadata remains available to the board and in Obsidian’s Properties sidebar.
 - Skip hover previews for tasks with an empty note body.
+- Restore the regular card title when the rename input loses focus.
 - Remove the duplicate Kanbase title bar and its menu. Card opening behavior, the cover property, the swimlane property, and new-card placement now live under **Display** in Obsidian’s view settings. Existing board preferences, including swimlanes, still apply.
 
 ### Local development
