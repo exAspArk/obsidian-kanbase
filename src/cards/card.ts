@@ -92,6 +92,7 @@ const ORDER_PROPS_TO_SKIP = new Set([ORDER_PROPERTY, LEGACY_ORDER_PROPERTY]);
 
 export class CardManager {
   private view: KanbanView;
+  private noteBodies = new WeakMap<TFile, Promise<boolean>>();
 
   constructor(view: KanbanView) {
     this.view = view;
@@ -214,30 +215,24 @@ export class CardManager {
         const file = this.view.navigation.resolveFile(filePath);
         if (!file) return;
 
-        void this.view.app.vault.cachedRead(file).then(
-          (markdown) => {
-            const { contentStart } = getFrontMatterInfo(markdown);
-            if (
-              request !== hoverRequest ||
-              !cardEl.matches(":hover") ||
-              !this.view.plugin.isHoverPreviewEnabled() ||
-              !markdown.slice(contentStart).trim()
-            ) {
-              return;
-            }
+        void this.hasNoteBody(file).then((hasBody) => {
+          if (
+            request !== hoverRequest ||
+            !cardEl.matches(":hover") ||
+            !this.view.plugin.isHoverPreviewEnabled() ||
+            !hasBody
+          ) {
+            return;
+          }
 
-            this.view.app.workspace.trigger("hover-link", {
-              event: evt,
-              source: "kanbase",
-              hoverParent: this.view,
-              targetEl: cardEl,
-              linktext: file.path,
-            });
-          },
-          () => {
-            // Skip the preview if the note is no longer readable.
-          },
-        );
+          this.view.app.workspace.trigger("hover-link", {
+            event: evt,
+            source: "kanbase",
+            hoverParent: this.view,
+            targetEl: cardEl,
+            linktext: file.path,
+          });
+        });
       });
 
       // Right-click → batch move menu when cards are selected, otherwise standard file menu
@@ -370,9 +365,60 @@ export class CardManager {
       });
     }
 
-    if (file instanceof TFile && tagPosition === "bottom") {
-      this.renderCardTags(cardEl, file, tagPosition);
+    if (file instanceof TFile) {
+      if (tagPosition === "bottom") {
+        this.renderCardTags(cardEl, file, tagPosition);
+      }
+      this.updateNoteBodyIcon(cardEl, file);
     }
+  }
+
+  public refreshNoteBody(file: TFile): void {
+    if (!this.noteBodies.delete(file)) return;
+
+    const cardSelector = `.kanbase-card[data-file-path="${CSS.escape(file.path)}"]`;
+    for (const cardEl of this.view.containerEl.querySelectorAll<HTMLElement>(
+      cardSelector,
+    )) {
+      this.updateNoteBodyIcon(cardEl, file);
+    }
+  }
+
+  private hasNoteBody(file: TFile): Promise<boolean> {
+    const cached = this.noteBodies.get(file);
+    if (cached) return cached;
+
+    const body = this.view.app.vault.cachedRead(file).then(
+      (markdown) =>
+        Boolean(
+          markdown.slice(getFrontMatterInfo(markdown).contentStart).trim(),
+        ),
+      () => false,
+    );
+    this.noteBodies.set(file, body);
+    return body;
+  }
+
+  private updateNoteBodyIcon(cardEl: HTMLElement, file: TFile): void {
+    const body = this.hasNoteBody(file);
+    void body.then((hasBody) => {
+      if (
+        this.noteBodies.get(file) !== body ||
+        !this.view.containerEl.contains(cardEl)
+      ) {
+        return;
+      }
+
+      const existing = cardEl.querySelector(":scope > .kanbase-card-note-icon");
+      if (hasBody && !existing) {
+        cardEl.createSpan({
+          cls: "kanbase-card-note-icon",
+          attr: { role: "img", "aria-label": "Note has content" },
+        });
+      } else if (!hasBody) {
+        existing?.remove();
+      }
+    });
   }
 
   private renderCardTags(
@@ -554,36 +600,7 @@ export class CardManager {
 
     menu.addItem((item) => {
       item
-        .setTitle("Edit tags")
-        .setIcon("lucide-tags")
-        .onClick(() => {
-          this.view.tags.promptEditTags(file);
-        });
-    });
-
-    menu.addItem((item) => {
-      item
-        .setTitle("Open")
-        .setIcon("lucide-file-text")
-        .onClick(() => {
-          this.view.navigation.open(file);
-        });
-    });
-
-    menu.addItem((item) => {
-      item
-        .setTitle("Open in new tab")
-        .setIcon("lucide-file-plus")
-        .onClick(() => {
-          this.view.navigation.openInNewTab(file);
-        });
-    });
-
-    menu.addSeparator();
-
-    menu.addItem((item) => {
-      item
-        .setTitle("Rename")
+        .setTitle("Rename card")
         .setIcon("lucide-pencil")
         .onClick(() => {
           this.startCardRename(titleEl, file);
@@ -592,7 +609,18 @@ export class CardManager {
 
     menu.addItem((item) => {
       item
-        .setTitle("Delete")
+        .setTitle("Edit tags")
+        .setIcon("lucide-tags")
+        .onClick(() => {
+          this.view.tags.promptEditTags(file);
+        });
+    });
+
+    menu.addSeparator();
+
+    menu.addItem((item) => {
+      item
+        .setTitle("Delete card")
         .setIcon("lucide-trash-2")
         .onClick(async () => {
           await this.view.app.fileManager.trashFile(file);

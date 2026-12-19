@@ -45,7 +45,7 @@ describe("Kanbase in Obsidian", function () {
     );
     await card.moveTo();
     await card.$(".kanbase-card-edit-btn").click();
-    await browser.$(".menu-item-title=Rename").click();
+    await browser.$(".menu-item-title=Rename card").click();
     const renameInput = card.$(".kanbase-card-rename-input");
     await expect(renameInput).toBeFocused();
     await browser.keys("Tab");
@@ -67,6 +67,22 @@ describe("Kanbase in Obsidian", function () {
     });
     expect(generatedCard).toContain("kanbase_order: 0");
     expect(generatedCard).not.toContain("kanban_order:");
+
+    const noteIcon = card.$(".kanbase-card-note-icon");
+    await expect(noteIcon).toBeDisplayed();
+    const setSampleBody = (body) =>
+      browser.executeObsidian(async ({ app, obsidian }, newBody) => {
+        const file = app.vault.getFileByPath("Generated/Tasks/Plan project.md");
+        if (!file) throw new Error("Sample task not found");
+        await app.vault.process(file, (text) => {
+          const { contentStart } = obsidian.getFrontMatterInfo(text);
+          return text.slice(0, contentStart) + newBody;
+        });
+      }, body);
+    await setSampleBody("\n");
+    await expect(noteIcon).not.toExist();
+    await setSampleBody("\n# Plan project\n");
+    await expect(noteIcon).toBeDisplayed();
 
     await browser.executeObsidian(async ({ app, obsidian }) => {
       const file = app.vault.getAbstractFileByPath(

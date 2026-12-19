@@ -716,6 +716,19 @@
   outline: none;
 }
 
+/* ---- Note content indicator ---- */
+
+.kanbase-card-note-icon {
+  display: block;
+  width: 10px;
+  height: 10px;
+  color: var(--text-faint);
+  background:
+    linear-gradient(currentColor 0 0) left 1px / 100% 1px no-repeat,
+    linear-gradient(currentColor 0 0) left 4px / 100% 1px no-repeat,
+    linear-gradient(currentColor 0 0) left 7px / 50% 1px no-repeat;
+}
+
 /* ---- Card property chips ---- */
 
 .kanbase-card-props {

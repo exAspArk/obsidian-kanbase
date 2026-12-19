@@ -6,6 +6,7 @@ import {
   HoverParent,
   HoverPopover,
   QueryController,
+  TFile,
 } from "obsidian";
 import type KanbasePlugin from "./main";
 import { DragDropManager } from "./board/drag-drop";
@@ -176,7 +177,13 @@ export class KanbanView extends BasesView implements HoverParent {
     ];
   }
 
-  onload(): void {}
+  onload(): void {
+    this.registerEvent(
+      this.app.vault.on("modify", (file) => {
+        if (file instanceof TFile) this.cardManager.refreshNoteBody(file);
+      }),
+    );
+  }
 
   onunload(): void {
     this.dragDropManager.destroy();
