@@ -1,4 +1,13 @@
-import { addIcon, Plugin, QueryController, removeIcon } from "obsidian";
+import {
+  addIcon,
+  MarkdownView,
+  Plugin,
+  QueryController,
+  removeIcon,
+  TFile,
+  WorkspaceLeaf,
+} from "obsidian";
+import { isLeafAttached } from "./board/base-view-context";
 import { KanbanView } from "./kanban-view";
 import { CreateBoardModal } from "./ui/modals";
 import { BoardScaffolder } from "./board/board-scaffolder";
@@ -40,10 +49,19 @@ const DEFAULT_DATA: PluginData = {
 export default class KanbasePlugin extends Plugin {
   settings: PluginData = DEFAULT_DATA;
   private boardViews = new Set<KanbanView>();
+  private openTaskViews = new Map<MarkdownView, TFile>();
+  private taskNoteDisplayActive = false;
 
   async onload() {
     await this.loadPluginData();
+    this.taskNoteDisplayActive = true;
     addIcon(KANBASE_ICON_ID, KANBASE_ICON_SVG);
+    this.registerEvent(
+      this.app.workspace.on("file-open", () => this.updateOpenTaskViews()),
+    );
+    this.registerEvent(
+      this.app.workspace.on("layout-change", () => this.updateOpenTaskViews()),
+    );
     const boardScaffolder = new BoardScaffolder(this.app);
     this.addSettingTab(new KanbaseSettingTab(this.app, this));
     this.registerHoverLinkSource("kanbase", {
@@ -76,7 +94,39 @@ export default class KanbasePlugin extends Plugin {
   }
 
   onunload() {
+    this.taskNoteDisplayActive = false;
     removeIcon(KANBASE_ICON_ID);
+    for (const view of this.openTaskViews.keys()) {
+      view.containerEl.removeClass("kanbase-task-note");
+    }
+    this.openTaskViews.clear();
+  }
+
+  async openTaskNote(file: TFile, leaf: WorkspaceLeaf): Promise<void> {
+    await leaf.openFile(file);
+    const view = leaf.view;
+    if (
+      this.taskNoteDisplayActive &&
+      view instanceof MarkdownView &&
+      view.file === file &&
+      isLeafAttached(this.app, leaf)
+    ) {
+      this.openTaskViews.set(view, file);
+      view.containerEl.addClass("kanbase-task-note");
+    }
+  }
+
+  private updateOpenTaskViews(): void {
+    for (const [view, file] of this.openTaskViews) {
+      if (
+        view.file !== file ||
+        view.leaf.view !== view ||
+        !isLeafAttached(this.app, view.leaf)
+      ) {
+        view.containerEl.removeClass("kanbase-task-note");
+        this.openTaskViews.delete(view);
+      }
+    }
   }
 
   // -- Column config helpers --------------------------------------------------

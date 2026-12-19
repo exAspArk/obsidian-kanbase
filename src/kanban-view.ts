@@ -36,8 +36,19 @@ import { SwimlaneManager } from "./board/swimlane-renderer";
 
 export class KanbanView extends BasesView implements HoverParent {
   type = "kanbase";
-  // Required by HoverParent — Obsidian manages the popover lifecycle.
-  hoverPopover: HoverPopover | null = null;
+  private cardPopover: HoverPopover | null = null;
+
+  get hoverPopover(): HoverPopover | null {
+    return this.cardPopover;
+  }
+
+  set hoverPopover(popover: HoverPopover | null) {
+    this.cardPopover = popover;
+    if (popover) {
+      // Obsidian owns the popover. Mark its element once it has been constructed.
+      queueMicrotask(() => popover.hoverEl.addClass("kanbase-card-popover"));
+    }
+  }
   scrollEl: HTMLElement;
   containerEl: HTMLElement;
   plugin: KanbasePlugin;

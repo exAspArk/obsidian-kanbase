@@ -1291,6 +1291,13 @@
   text-shadow: none;
 }
 
+/* Override Obsidian's show-properties rules only in Kanbase views. */
+.kanbase-card-popover .metadata-container,
+.kanbase-card-modal .metadata-container,
+.kanbase-task-note .metadata-container {
+  display: none !important;
+}
+
 /* Card Detail Modal */
 .modal.kanbase-card-modal {
   width: 800px;

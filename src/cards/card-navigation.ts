@@ -11,23 +11,27 @@ export class CardNavigation {
   public open(file: TFile): void {
     const behavior = this.view.boardConfig.getCardOpenBehavior();
     if (behavior === "split") {
-      if (this.detailLeaf && isLeafAttached(this.view.app, this.detailLeaf)) {
-        void this.detailLeaf.openFile(file);
-      } else {
+      if (!this.detailLeaf || !isLeafAttached(this.view.app, this.detailLeaf)) {
         this.detailLeaf = this.view.app.workspace.getLeaf("split", "vertical");
-        void this.detailLeaf.openFile(file);
       }
+      void this.view.plugin.openTaskNote(file, this.detailLeaf);
     } else if (behavior === "tab") {
-      void this.view.app.workspace.getLeaf("tab").openFile(file);
+      this.openInNewTab(file);
     } else if (behavior === "active") {
-      void this.view.app.workspace.getLeaf(false).openFile(file);
+      void this.view.plugin.openTaskNote(
+        file,
+        this.view.app.workspace.getLeaf(false),
+      );
     } else {
       new CardDetailModal(this.view.app, file, this.view).open();
     }
   }
 
   public openInNewTab(file: TFile): void {
-    void this.view.app.workspace.getLeaf("tab").openFile(file);
+    void this.view.plugin.openTaskNote(
+      file,
+      this.view.app.workspace.getLeaf("tab"),
+    );
   }
 
   public resolveFile(filePath: string): TFile | null {

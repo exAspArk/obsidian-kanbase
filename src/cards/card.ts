@@ -2,6 +2,7 @@ import {
   BasesEntry,
   BasesPropertyId,
   DateValue,
+  getFrontMatterInfo,
   LinkValue,
   ListValue,
   NullValue,
@@ -174,7 +175,10 @@ export class CardManager {
         const mod = Keymap.isModEvent(e);
         if (mod) {
           e.preventDefault();
-          void this.view.app.workspace.getLeaf(mod).openFile(file);
+          void this.view.plugin.openTaskNote(
+            file,
+            this.view.app.workspace.getLeaf(mod),
+          );
           return;
         }
 
@@ -201,15 +205,37 @@ export class CardManager {
       // Hover → native Obsidian page-preview popover (same as hovering a [[wikilink]])
       // Use mouseenter (not mouseover) — mouseover bubbles from every child element
       // and would re-trigger the preview on each chip/tag/title crossing.
+      let hoverRequest = 0;
       cardEl.addEventListener("mouseenter", (evt: MouseEvent) => {
-        if (!filePath || !this.view.plugin.isHoverPreviewEnabled()) return;
-        this.view.app.workspace.trigger("hover-link", {
-          event: evt,
-          source: "kanbase",
-          hoverParent: this.view,
-          targetEl: cardEl,
-          linktext: filePath,
-        });
+        const request = ++hoverRequest;
+        if (!this.view.plugin.isHoverPreviewEnabled()) return;
+        const file = this.view.navigation.resolveFile(filePath);
+        if (!file) return;
+
+        void this.view.app.vault.cachedRead(file).then(
+          (markdown) => {
+            const { contentStart } = getFrontMatterInfo(markdown);
+            if (
+              request !== hoverRequest ||
+              !cardEl.matches(":hover") ||
+              !this.view.plugin.isHoverPreviewEnabled() ||
+              !markdown.slice(contentStart).trim()
+            ) {
+              return;
+            }
+
+            this.view.app.workspace.trigger("hover-link", {
+              event: evt,
+              source: "kanbase",
+              hoverParent: this.view,
+              targetEl: cardEl,
+              linktext: file.path,
+            });
+          },
+          () => {
+            // Skip the preview if the note is no longer readable.
+          },
+        );
       });
 
       // Right-click → batch move menu when cards are selected, otherwise standard file menu

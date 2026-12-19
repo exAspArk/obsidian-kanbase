@@ -31,7 +31,7 @@ export class CardDetailModal extends Modal {
       .onClick(() => {
         this.close();
         const leaf = this.app.workspace.getLeaf("split");
-        void leaf.openFile(this.file);
+        void this.view.plugin.openTaskNote(this.file, leaf);
       });
 
     // Open in New Tab Button
@@ -41,7 +41,7 @@ export class CardDetailModal extends Modal {
       .onClick(() => {
         this.close();
         const leaf = this.app.workspace.getLeaf("tab");
-        void leaf.openFile(this.file);
+        void this.view.plugin.openTaskNote(this.file, leaf);
       });
 
     // Edit Tags Button
