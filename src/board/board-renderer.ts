@@ -111,10 +111,9 @@ export class BoardRenderer {
       this.isFirstRender = false;
     }
 
-    this.view.toolbar.render(this.view.containerEl);
     this.view.tagFilterBar.render(
       this.view.containerEl,
-      this.view.toolbar.areTagFiltersVisible(),
+      this.view.preferences.areTagFiltersVisible(),
     );
 
     const swimlaneProperty = this.view.boardConfig.getSwimlaneProperty();

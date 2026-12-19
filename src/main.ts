@@ -60,7 +60,7 @@ export default class KanbasePlugin extends Plugin {
         view.register(() => this.boardViews.delete(view));
         return view;
       },
-      options: () => KanbanView.getViewOptions(),
+      options: (config) => KanbanView.getViewOptions(config),
     });
 
     // -- Command: Create new board --------------------------------------------

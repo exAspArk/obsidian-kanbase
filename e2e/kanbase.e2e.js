@@ -35,9 +35,8 @@ describe("Kanbase in Obsidian", function () {
     await modal.$("button=Create").click();
 
     await expect(browser.$(".kanbase-container")).toExist();
-    await expect(browser.$(".kanbase-toolbar-title")).toHaveText(
-      "Generated Kanbase",
-    );
+    await expect(browser.$(".kanbase-board")).toExist();
+    await expect(browser.$(".kanbase-toolbar")).not.toExist();
     await expect(browser.$$(".kanbase-column")).toBeElementsArrayOfSize(3);
     await expect(browser.$$(".kanbase-card")).toBeElementsArrayOfSize(5);
 
@@ -115,9 +114,6 @@ describe("Kanbase in Obsidian", function () {
     await expect(
       browser.$('.kanbase-filter-title [aria-label="Hide tag filters"]'),
     ).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      browser.$(".kanbase-toolbar .kanbase-filter-toggle"),
-    ).not.toExist();
     const checkFilterLayout = async () => {
       const layout = await browser.execute(() => {
         const bar = document.querySelector(".kanbase-filter-bar");
@@ -723,9 +719,7 @@ describe("Kanbase in Obsidian", function () {
     }, original);
 
     await expect(browser.$(".kanbase-container")).toExist();
-    await expect(browser.$(".kanbase-toolbar-title")).toHaveText(
-      "Smoke Kanbase",
-    );
+    await expect(browser.$(".kanbase-board")).toExist();
     await expect(
       browser.$(
         "//span[contains(@class, 'kanbase-filter-label') and normalize-space()='visible']",

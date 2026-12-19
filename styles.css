@@ -953,43 +953,7 @@
   width: 100%;
 }
 
-/* ---- Board Toolbar / Filter Bar ---- */
-
-.kanbase-toolbar {
-  display: flex;
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 4px;
-  min-height: 36px;
-  padding: 4px 0 4px 12px;
-  border-bottom: 1px solid var(--background-modifier-border);
-  background-color: var(--background-primary);
-}
-
-.kanbase-toolbar-title {
-  margin-right: auto;
-  font-weight: var(--font-semibold);
-  color: var(--text-normal);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.kanbase-toolbar-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 4px;
-  border: 0;
-  color: var(--text-muted);
-}
-
-.kanbase-toolbar-button.is-active {
-  color: var(--interactive-accent);
-  background-color: var(--background-modifier-hover);
-}
+/* ---- Tag Filter Bar ---- */
 
 .kanbase-filter-bar {
   --kanbase-filter-control-height: 30px;

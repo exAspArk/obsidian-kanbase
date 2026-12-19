@@ -32,7 +32,7 @@ By default, card interaction respects native Obsidian conventions:
 - **Alt / Option + Click:** Toggle selection of a card (for bulk actions or dragging).
 - **Shift + Click:** Select a range of cards.
 
-You can customize the default click behavior (e.g. to always open in a floating modal, split pane, or new tab) via the board toolbar under the view options menu.
+You can customize the default click behavior (e.g. to always open in a floating modal, split pane, or new tab) in the board’s **Display** settings. Click the view name at the top left (for example, **Board**), then click the arrow next to that view. The same settings contain the cover property, swimlane property, and where to add new cards.
 
 ### Tag Filtering
 

@@ -1,5 +1,6 @@
 import {
   BasesView,
+  BasesViewConfig,
   BasesEntryGroup,
   BasesAllOptions,
   HoverParent,
@@ -11,15 +12,19 @@ import { DragDropManager } from "./board/drag-drop";
 import { ColumnManager } from "./board/column";
 import { CardManager } from "./cards/card";
 import { Tags } from "./tags/tags";
-import { BoardToolbar } from "./board/toolbar";
 import { TagFilterBar } from "./tags/tag-filter-bar";
 import { CardSelectionManager } from "./cards/card-selection";
 import { CardMoveCoordinator } from "./cards/card-move";
 import { BoardPreferences } from "./board/board-preferences";
 import { CardCreationManager } from "./cards/card-creation";
 import { getColumnName } from "./board/board-grouping";
-import { getBaseFileName } from "./board/base-view-context";
-import { BoardConfig } from "./board/board-config";
+import { BoardConfig, getLegacySwimlaneProperty } from "./board/board-config";
+import {
+  CONFIG_KEY_ADD_TO_TOP,
+  CONFIG_KEY_COVER_PROPERTY,
+  CONFIG_KEY_OPEN_BEHAVIOR,
+  CONFIG_KEY_SWIMLANE_PROPERTY,
+} from "./support/constants";
 import { BoardRenderer } from "./board/board-renderer";
 import { BoardUpdateCoordinator } from "./board/board-update-coordinator";
 import { CardNavigation } from "./cards/card-navigation";
@@ -39,7 +44,6 @@ export class KanbanView extends BasesView implements HoverParent {
 
   public dragDropManager: DragDropManager;
   public columnManager: ColumnManager;
-  public toolbar: BoardToolbar;
   /** Tag filter state, matching, counts, and filter-bar rendering. */
   public tagFilterBar: TagFilterBar;
   /** Card selection state, range selection, and batch actions. */
@@ -75,13 +79,11 @@ export class KanbanView extends BasesView implements HoverParent {
       // Obsidian replaces the config object after updates, so resolve it lazily.
       () => this.config,
       () => this.currentGroups,
-      () => this.updates.scheduleRender(),
     );
     this.renderer = new BoardRenderer(this);
     this.navigation = new CardNavigation(this);
 
     this.tags = new Tags(this);
-    this.toolbar = new BoardToolbar(this);
     this.tagFilterBar = new TagFilterBar(this, this.tags);
     this.cardSelection = new CardSelectionManager(this);
     this.cardMoves = new CardMoveCoordinator(this);
@@ -120,20 +122,14 @@ export class KanbanView extends BasesView implements HoverParent {
     });
   }
 
-  /**
-   * Keep these keys registered so BasesViewConfig.get/set can access them,
-   * while hiding the controls from Obsidian's built-in configure menu. The
-   * controls are exposed through BoardMoreMenu instead.
-   */
-  static getViewOptions(): BasesAllOptions[] {
+  static getViewOptions(config: BasesViewConfig): BasesAllOptions[] {
     return [
       {
         type: "group" as const,
         displayName: "Display",
-        shouldHide: () => true,
         items: [
           {
-            key: "cardOpenBehavior",
+            key: CONFIG_KEY_OPEN_BEHAVIOR,
             type: "dropdown" as const,
             displayName: "Open card in",
             default: "active",
@@ -145,14 +141,21 @@ export class KanbanView extends BasesView implements HoverParent {
             },
           },
           {
-            key: "cardCoverProperty",
+            key: CONFIG_KEY_COVER_PROPERTY,
             type: "text" as const,
             displayName: "Cover property",
             default: "cover",
             placeholder: "E.g. cover",
           },
           {
-            key: "newCardsToTop",
+            key: CONFIG_KEY_SWIMLANE_PROPERTY,
+            type: "text" as const,
+            displayName: "Swimlane property",
+            default: getLegacySwimlaneProperty(config) ?? "",
+            placeholder: "Leave empty for no swimlanes",
+          },
+          {
+            key: CONFIG_KEY_ADD_TO_TOP,
             type: "toggle" as const,
             displayName: "Add new cards to top",
             default: false,
@@ -175,11 +178,6 @@ export class KanbanView extends BasesView implements HoverParent {
 
   public onDataUpdated(): void {
     this.updates.onDataUpdated();
-  }
-
-  /** Base file name (without extension) when this view is opened directly. */
-  public getBaseFileName(): string | null {
-    return getBaseFileName(this.app, this.scrollEl);
   }
 
   public getColumnName(key: unknown): string {

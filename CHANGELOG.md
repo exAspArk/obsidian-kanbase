@@ -1,0 +1,15 @@
+# Kanbase fork changelog
+
+This changelog records changes in the fork since [upstream commit `a1623f2`](https://github.com/luciopaiva/obsidian-kanbase/commit/a1623f22da5e633243ff68e34c4ae7997135311b), which follows the upstream [1.3.3 release](https://github.com/luciopaiva/obsidian-kanbase/releases/tag/1.3.3).
+
+## Unreleased
+
+### Board
+
+- Use regular font weight for card titles.
+- Remove the duplicate Kanbase title bar and its menu. Card opening behavior, the cover property, the swimlane property, and new-card placement now live under **Display** in Obsidian’s view settings. Existing board preferences, including swimlanes, still apply.
+
+### Local development
+
+- Add `make install`, `make build`, and `make sync`. Devbox pins Node 24, and the Make targets use the pnpm already on your PATH. Local pnpm installs import the upstream npm lockfile.
+- `make sync` rebuilds Kanbase and copies its three plugin files into the vault configured through the local `.env` file or the `VAULT` override.
