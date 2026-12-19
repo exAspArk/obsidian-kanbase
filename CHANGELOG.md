@@ -13,6 +13,7 @@ This changelog records changes in the fork since [upstream commit `a1623f2`](htt
 - Show a subtle three-line icon at the bottom of cards with note content.
 - Restore the regular card title when the rename input loses focus.
 - Simplify the card edit menu to Rename card, Edit tags, and Delete card, with a separator before Delete card.
+- Collapse the entire Bases toolbar from the pane header. Embedded boards and panes without visible header controls keep the compact toolbar toggle.
 - Remove the duplicate Kanbase title bar and its menu. Card opening behavior, the cover property, the swimlane property, and new-card placement now live under **Display** in Obsidian’s view settings. Existing board preferences, including swimlanes, still apply.
 
 ### Local development

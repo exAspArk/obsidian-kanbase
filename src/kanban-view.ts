@@ -27,6 +27,7 @@ import {
   CONFIG_KEY_SWIMLANE_PROPERTY,
 } from "./support/constants";
 import { BoardRenderer } from "./board/board-renderer";
+import { BoardHeader } from "./board/board-header";
 import { BoardUpdateCoordinator } from "./board/board-update-coordinator";
 import { CardNavigation } from "./cards/card-navigation";
 import { SwimlaneManager } from "./board/swimlane-renderer";
@@ -69,6 +70,7 @@ export class KanbanView extends BasesView implements HoverParent {
   public currentGroups: BasesEntryGroup[] = [];
   public boardConfig: BoardConfig;
   public renderer: BoardRenderer;
+  private header: BoardHeader;
   public updates: BoardUpdateCoordinator;
   public navigation: CardNavigation;
   public cardManager: CardManager;
@@ -93,6 +95,7 @@ export class KanbanView extends BasesView implements HoverParent {
       () => this.currentGroups,
     );
     this.renderer = new BoardRenderer(this);
+    this.header = new BoardHeader(this);
     this.navigation = new CardNavigation(this);
 
     this.tags = new Tags(this);
@@ -186,6 +189,7 @@ export class KanbanView extends BasesView implements HoverParent {
   }
 
   onunload(): void {
+    this.header.destroy();
     this.dragDropManager.destroy();
     this.updates.destroy();
   }
@@ -207,6 +211,7 @@ export class KanbanView extends BasesView implements HoverParent {
   // ---------------------------------------------------------------------------
 
   public render(): void {
+    this.header.render();
     this.renderer.render();
   }
 

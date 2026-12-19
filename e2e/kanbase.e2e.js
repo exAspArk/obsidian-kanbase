@@ -40,6 +40,21 @@ describe("Kanbase in Obsidian", function () {
     await expect(browser.$$(".kanbase-column")).toBeElementsArrayOfSize(3);
     await expect(browser.$$(".kanbase-card")).toBeElementsArrayOfSize(5);
 
+    const basesHeader = browser.$(".bases-header");
+    const toolbarToggle = browser.$(
+      ".view-header .view-actions > .kanbase-header-toggle",
+    );
+    const viewSwitcher = basesHeader.$(".bases-toolbar-views-menu");
+    await expect(toolbarToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(viewSwitcher).toBeDisplayed();
+    await toolbarToggle.click();
+    await expect(toolbarToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toolbarToggle).toBeDisplayed();
+    await expect(basesHeader).not.toBeDisplayed();
+    await expect(browser.$(".kanbase-board")).toBeDisplayed();
+    await toolbarToggle.click();
+    await expect(viewSwitcher).toBeDisplayed();
+
     const card = browser.$(
       '.kanbase-card[data-file-path="Generated/Tasks/Plan project.md"]',
     );

@@ -19,6 +19,8 @@ export const CONFIG_KEY_TAG_COLORS = "tagColors";
 /** Key used by BasesViewConfig.set/get to persist tag-filter bar visibility. */
 export const CONFIG_KEY_TAG_FILTERS_VISIBLE = "tagFiltersVisible";
 
+export const CONFIG_KEY_HEADER_COLLAPSED = "kanbaseHeaderCollapsed";
+
 /** Key used by BasesViewConfig.set/get to persist the active tag filters. */
 export const CONFIG_KEY_TAG_FILTERS = "tagFilters";
 

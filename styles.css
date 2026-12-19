@@ -966,6 +966,34 @@
   width: 100%;
 }
 
+/* ---- Collapsible Bases toolbar ---- */
+
+.bases-header.kanbase-base-header-hidden {
+  display: none !important;
+}
+
+.bases-toolbar > .kanbase-header-toggle {
+  flex: 0 0 auto;
+  min-width: 28px;
+  min-height: 28px;
+}
+
+.is-mobile .bases-toolbar > .kanbase-header-toggle {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.bases-toolbar:has(> .kanbase-header-toggle[aria-expanded="false"])
+  > :not(.bases-toolbar-views-menu, .kanbase-header-toggle) {
+  display: none;
+}
+
+.bases-header:has(> .bases-toolbar > .kanbase-header-toggle[aria-expanded="false"]),
+.bases-toolbar:has(> .kanbase-header-toggle[aria-expanded="false"]) {
+  height: auto;
+  min-height: 0;
+}
+
 /* ---- Tag Filter Bar ---- */
 
 .kanbase-filter-bar {
