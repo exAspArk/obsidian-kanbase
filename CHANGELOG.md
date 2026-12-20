@@ -6,6 +6,7 @@ This changelog records changes in the fork since [upstream commit `a1623f2`](htt
 
 ### Board
 
+- Keep the board open when adding a card from a column.
 - Use regular font weight for card titles.
 - Display card titles 2 px larger than the configured size on mobile.
 - Hide the Properties panel in card previews and notes opened from Kanbase. Task metadata remains available to the board and in Obsidian’s Properties sidebar.

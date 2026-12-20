@@ -580,6 +580,12 @@ describe("Kanbase in Obsidian", function () {
       async () => !(await browser.$(".modal-container").isExisting()),
     );
 
+    const activePathAfterCreation = await browser.executeObsidian(
+      ({ app }) => app.workspace.getActiveFile()?.path,
+    );
+    expect(activePathAfterCreation).toBe("Generated/Generated.base");
+    await expect(browser.$(".bases-new-item-popover")).not.toExist();
+
     const filterToggle = browser.$(".kanbase-filter-toggle");
     const titleBounds = await browser.execute(() => {
       const header = document.querySelector(".kanbase-filter-header");

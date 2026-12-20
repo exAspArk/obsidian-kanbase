@@ -88,21 +88,69 @@ export class CardCreationManager {
     };
 
     try {
-      // createFileForView doesn't return the created file, so capture it
-      // via the vault event to scroll to and highlight it once rendered.
-      const createdFile = new Promise<TFile | null>((resolve) => {
-        const ref = this.view.app.vault.on("create", (file) => {
-          this.view.app.vault.offref(ref);
-          resolve(file instanceof TFile ? file : null);
-        });
-        window.setTimeout(() => {
-          this.view.app.vault.offref(ref);
-          resolve(null);
-        }, 3000);
+      const { vault, fileManager } = this.view.app;
+      const keepBoardOpen = new Error("Keep Kanbase board open");
+      const observedFiles: TFile[] = [];
+      const creationListener = vault.on("create", (file) => {
+        if (file instanceof TFile) observedFiles.push(file);
       });
-      await this.view.createFileForView(title, applyDefaults);
-      const newFile = await createdFile;
-      if (newFile) this.view.renderer.requestFocus(newFile.path);
+      let pending:
+        { file: TFile; properties: Record<string, unknown> } | undefined;
+
+      try {
+        await this.view.createFileForView(
+          title,
+          (frontmatter: Record<string, unknown>, file?: TFile) => {
+            // Current Obsidian versions supply the created file. Older versions
+            // only supply frontmatter, so accept one matching creation event.
+            if (!file) {
+              const basename =
+                title.split("/").pop()?.replace(/\.md$/i, "") ?? title;
+              const matching = observedFiles.filter(
+                (candidate) =>
+                  candidate.extension === "md" &&
+                  (candidate.basename === basename ||
+                    (candidate.basename.startsWith(basename) &&
+                      /^ \d+$/.test(
+                        candidate.basename.slice(basename.length),
+                      ))),
+              );
+              if (matching.length !== 1) {
+                throw new Error(
+                  "Could not identify the newly created task note.",
+                );
+              }
+              file = matching[0];
+            }
+
+            pending = { file, properties: { ...frontmatter } };
+
+            // Bases opens its editor after this callback saves. Stop that flow
+            // and save the native defaults ourselves using the public API.
+            throw keepBoardOpen;
+          },
+        );
+      } catch (error) {
+        if (error !== keepBoardOpen) throw error;
+      } finally {
+        vault.offref(creationListener);
+      }
+
+      if (!pending) return;
+      const { file, properties } = pending;
+      await fileManager.processFrontMatter(
+        file,
+        (frontmatter: Record<string, unknown>) => {
+          for (const key of Object.keys(properties)) {
+            if (key !== "__proto__" && key !== "constructor") {
+              frontmatter[key] = properties[key];
+            }
+          }
+          applyDefaults(frontmatter);
+        },
+      );
+      this.view.renderer.requestFocus(file.path);
+      this.view.updates.scheduleRender();
     } catch (error) {
       new Notice(`Failed to create card: ${String(error)}`);
     }
